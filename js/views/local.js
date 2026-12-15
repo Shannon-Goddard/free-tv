@@ -101,29 +101,25 @@ async function lookup(query, results) {
 }
 
 async function geocode(query) {
-  // US Census Geocoder — free, no key required
-  const isZip = /^\d{5}$/.test(query.trim());
-  let url;
-  if (isZip) {
-    url = `https://geocoding.geo.census.gov/geocoder/locations/address?zip=${encodeURIComponent(query)}&benchmark=Public_AR_Current&format=json`;
-  } else {
-    // split "123 Main St, City, ST" loosely
-    const parts = query.split(',').map(s => s.trim());
-    const street = parts[0] || query;
-    const city   = parts[1] || '';
-    const state  = parts[2] || '';
-    url = `https://geocoding.geo.census.gov/geocoder/locations/address?street=${encodeURIComponent(street)}&city=${encodeURIComponent(city)}&state=${encodeURIComponent(state)}&benchmark=Public_AR_Current&format=json`;
-  }
+  // Nominatim (OpenStreetMap) — no CORS issues, no key required
+  const q = /^\d{5}$/.test(query.trim())
+    ? `postalcode=${encodeURIComponent(query.trim())}&countrycodes=us`
+    : `q=${encodeURIComponent(query)}&countrycodes=us`;
 
-  const res  = await fetch(url);
+  const url = `https://nominatim.openstreetmap.org/search?${q}&format=json&limit=1&addressdetails=1`;
+  const res  = await fetch(url, { headers: { 'Accept-Language': 'en' } });
   const data = await res.json();
-  const match = data?.result?.addressMatches?.[0];
+  const match = data?.[0];
   if (!match) return null;
 
+  const addr = match.address || {};
+  const label = [addr.city || addr.town || addr.village || addr.county, addr.state]
+    .filter(Boolean).join(', ') || match.display_name;
+
   return {
-    lat:   parseFloat(match.coordinates.y),
-    lng:   parseFloat(match.coordinates.x),
-    label: match.matchedAddress || query,
+    lat:   parseFloat(match.lat),
+    lng:   parseFloat(match.lon),
+    label,
   };
 }
 
