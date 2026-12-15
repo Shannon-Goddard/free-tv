@@ -1,0 +1,151 @@
+/* ── Base ─────────────────────────────────────────────── */
+html { overscroll-behavior: none; }
+body { overscroll-behavior: none; touch-action: pan-y; overflow-x: clip; }
+
+/* ── View transitions ─────────────────────────────────── */
+@supports (view-transition-name: none) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
+}
+
+/* ── Skeleton loader ──────────────────────────────────── */
+.skeleton {
+  background: linear-gradient(90deg, #1c1c1f 25%, #28282d 50%, #1c1c1f 75%);
+  background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 0.5rem;
+}
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Horizontal scroll rows ───────────────────────────── */
+.scroll-row {
+  display: flex; gap: 0.75rem; overflow-x: auto;
+  padding-bottom: 0.5rem; scrollbar-width: none;
+}
+.scroll-row::-webkit-scrollbar { display: none; }
+
+/* ── Cards ────────────────────────────────────────────── */
+.card { transition: transform 0.15s ease, box-shadow 0.15s ease; cursor: pointer; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+
+/* ── Section label ────────────────────────────────────── */
+.section-label {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 0.75rem;
+}
+
+/* ── Filter chips ─────────────────────────────────────── */
+.chip {
+  display: inline-flex; align-items: center; flex-shrink: 0;
+  padding: 0.375rem 0.875rem; border-radius: 9999px;
+  font-size: 0.8125rem; font-weight: 500; color: rgba(255,255,255,0.55);
+  background: #1c1c1f; border: 1px solid rgba(255,255,255,0.09);
+  cursor: pointer; transition: color 0.15s, border-color 0.15s, background 0.15s;
+  white-space: nowrap;
+}
+.chip:hover { color: rgba(255,255,255,0.9); border-color: rgba(255,255,255,0.2); background: #242428; }
+.chip-active {
+  display: inline-flex; align-items: center; flex-shrink: 0;
+  padding: 0.375rem 0.875rem; border-radius: 9999px;
+  font-size: 0.8125rem; font-weight: 500; white-space: nowrap; cursor: pointer;
+  color: #04AA6D; background: rgba(4,170,109,0.1);
+  border: 1px solid rgba(4,170,109,0.4);
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+/* ── Active nav ───────────────────────────────────────── */
+.bottom-nav-item.active { color: #04AA6D; }
+.bottom-nav-item.active .nav-icon { filter: invert(52%) sepia(97%) saturate(400%) hue-rotate(115deg) brightness(95%); }
+.nav-link.active { color: #04AA6D; }
+
+/* ── Live badge ───────────────────────────────────────── */
+.live-badge {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.15rem 0.5rem; border-radius: 9999px;
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em;
+  background: #e53e3e; color: #fff; text-transform: uppercase;
+}
+.live-badge::before {
+  content: ''; width: 5px; height: 5px; border-radius: 50%;
+  background: #fff; animation: pulse-dot 1.2s infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
+}
+
+/* ── Channel card (guide grid) ────────────────────────── */
+.ch-card {
+  flex-shrink: 0; width: 9rem; border-radius: 0.75rem; overflow: hidden;
+  background: #1c1c1f; border: 1px solid rgba(255,255,255,0.07);
+  transition: transform 0.15s, box-shadow 0.15s; cursor: pointer;
+}
+.ch-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+.ch-thumb {
+  width: 100%; aspect-ratio: 16/9; object-fit: cover;
+  background: #242428; display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Hero card ────────────────────────────────────────── */
+.hero-card {
+  position: relative; border-radius: 1rem; overflow: hidden;
+  background: #1c1c1f; border: 1px solid rgba(255,255,255,0.07);
+  cursor: pointer; transition: transform 0.15s;
+}
+.hero-card:hover { transform: scale(1.01); }
+.hero-gradient {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
+}
+
+/* ── Guide grid ───────────────────────────────────────── */
+.guide-grid {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  gap: 0;
+}
+.guide-row {
+  display: contents;
+}
+.guide-ch-label {
+  display: flex; align-items: center; justify-content: center;
+  padding: 0.5rem 0.25rem; font-size: 0.7rem; font-weight: 600;
+  color: rgba(255,255,255,0.4); text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-right: 1px solid rgba(255,255,255,0.05);
+  background: #111113;
+}
+.guide-programs {
+  display: flex; gap: 0.25rem; overflow-x: auto;
+  padding: 0.375rem 0.5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  scrollbar-width: none;
+}
+.guide-programs::-webkit-scrollbar { display: none; }
+.guide-program {
+  flex-shrink: 0; padding: 0.375rem 0.625rem; border-radius: 0.375rem;
+  font-size: 0.75rem; cursor: pointer; white-space: nowrap;
+  background: #1c1c1f; border: 1px solid rgba(255,255,255,0.07);
+  transition: background 0.15s, border-color 0.15s;
+}
+.guide-program:hover { background: #242428; border-color: rgba(255,255,255,0.15); }
+.guide-program.now { background: rgba(4,170,109,0.1); border-color: rgba(4,170,109,0.35); }
+
+/* ── OTA station row ──────────────────────────────────── */
+.ota-row {
+  display: flex; align-items: center; gap: 0.875rem;
+  padding: 0.875rem 1rem; border-radius: 0.75rem;
+  background: #1c1c1f; border: 1px solid rgba(255,255,255,0.07);
+  transition: background 0.15s;
+}
+.ota-row:hover { background: #242428; }
+
+/* ── Watch overlay z-index ────────────────────────────── */
+#watch-overlay { z-index: 60; }
+
+/* ── Bottom nav safe area ─────────────────────────────── */
+#bottom-nav { height: auto; min-height: 3.5rem; }
+
+/* ── Reduced motion ───────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

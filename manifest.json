@@ -1,0 +1,22 @@
+{
+  "name": "Free TV",
+  "short_name": "Free TV",
+  "description": "Free live TV — local channels, sports, news, and 300+ streaming channels. No subscription required.",
+  "start_url": "/free-tv/",
+  "scope": "/free-tv/",
+  "display": "standalone",
+  "background_color": "#0f0f0f",
+  "theme_color": "#111113",
+  "orientation": "any",
+  "icons": [
+    { "src": "/free-tv/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/free-tv/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/free-tv/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/free-tv/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "categories": ["entertainment", "video"],
+  "shortcuts": [
+    { "name": "TV Guide", "url": "/free-tv/#/guide", "description": "Browse live channels" },
+    { "name": "Local OTA", "url": "/free-tv/#/local", "description": "Find local antenna channels" }
+  ]
+}

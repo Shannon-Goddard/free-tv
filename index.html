@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111113" />
+  <meta name="description" content="Free live TV — local channels, sports, news, and 300+ streaming channels. No subscription, no account required." />
+  <meta name="robots" content="index, follow" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+
+  <!-- Open Graph -->
+  <meta property="og:type"        content="website" />
+  <meta property="og:title"       content="Free TV — Live Channels, Sports & Local OTA" />
+  <meta property="og:description" content="Watch free live TV on your phone or TV. Local channels, sports, news, and 300+ free streaming channels." />
+  <meta property="og:image"       content="/free-tv/icons/preview.png" />
+  <meta name="twitter:card"       content="summary_large_image" />
+
+  <title>Free TV — Live Channels, Sports & Local OTA</title>
+
+  <link rel="manifest"         href="/free-tv/manifest.json" />
+  <link rel="stylesheet"       href="/free-tv/css/app.css" />
+  <link rel="icon"             href="/free-tv/icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/free-tv/icons/icon-192.png" />
+
+  <!-- Google Cast SDK -->
+  <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+
+  <script>const _cw=console.warn;console.warn=(...a)=>{if(a[0]?.includes?.('cdn.tailwindcss.com'))return;_cw(...a);};</script>
+  <script src="https://cdn.tailwindcss.com/3.4.1"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            surface: '#111113',
+            card:    '#1c1c1f',
+            raised:  '#242428',
+            border:  'rgba(255,255,255,0.08)',
+            accent:  '#04AA6D',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-white min-h-screen">
+
+  <!-- ── Watch overlay (iframe player) ─────────────────── -->
+  <div id="watch-overlay" class="fixed inset-0 z-60 bg-black flex-col hidden">
+    <div id="watch-top-bar" class="flex items-center gap-3 px-4 py-3"
+         style="background:linear-gradient(rgba(0,0,0,0.8),transparent)">
+      <button id="btn-watch-close" aria-label="Close"
+              class="text-white/70 hover:text-white transition p-1 cursor-pointer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+      <p id="watch-title" class="flex-1 text-sm font-medium truncate text-white/90"></p>
+      <button id="btn-cast" aria-label="Cast to TV"
+              class="hidden text-white/60 hover:text-white transition p-1">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 8.5A12.5 12.5 0 0 1 14.5 21"/>
+          <path d="M2 13a8 8 0 0 1 8 8"/>
+          <circle cx="2" cy="21" r="1" fill="currentColor"/>
+          <rect x="6" y="3" width="16" height="13" rx="2"/>
+        </svg>
+      </button>
+    </div>
+    <div class="flex-1 relative">
+      <iframe id="watch-frame" src="" allowfullscreen allow="autoplay; fullscreen"
+              class="absolute inset-0 w-full h-full border-0"></iframe>
+    </div>
+  </div>
+
+  <!-- ── Top header ─────────────────────────────────────── -->
+  <header class="fixed top-0 left-0 right-0 z-40 h-14 flex items-center px-4 gap-3"
+          style="background:rgba(17,17,19,0.85);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,0.07)">
+
+    <a href="#/" class="flex items-center gap-2 shrink-0 select-none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="3" width="20" height="14" rx="2" stroke="#04AA6D" stroke-width="1.8"/>
+        <path d="M8 21h8M12 17v4" stroke="#04AA6D" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M10 10l5-3v6l-5-3z" fill="#04AA6D"/>
+      </svg>
+      <span class="font-semibold text-sm tracking-wide text-white/90">free tv</span>
+    </a>
+
+    <!-- ZIP pill -->
+    <button id="zip-pill" onclick="promptZip()"
+            class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition"
+            style="background:#1c1c1f;border:1px solid rgba(255,255,255,0.09);color:rgba(255,255,255,0.5)">
+      <svg width="11" height="11" viewBox="0 0 96 96" fill="currentColor" aria-hidden="true">
+        <path d="M48 8C30.3 8 16 22.3 16 40c0 24 32 56 32 56s32-32 32-56C80 22.3 65.7 8 48 8zm0 44c-6.6 0-12-5.4-12-12s5.4-12 12-12 12 5.4 12 12-5.4 12-12 12z"/>
+      </svg>
+      <span id="zip-label">Set ZIP</span>
+    </button>
+
+    <div class="flex-1"></div>
+
+    <!-- Desktop nav -->
+    <nav class="hidden sm:flex items-center gap-1 shrink-0">
+      <a href="#/"      class="nav-link px-3 py-1.5 rounded-md text-sm text-white/50 hover:text-white hover:bg-raised transition">Home</a>
+      <a href="#/guide" class="nav-link px-3 py-1.5 rounded-md text-sm text-white/50 hover:text-white hover:bg-raised transition">Guide</a>
+      <a href="#/local" class="nav-link px-3 py-1.5 rounded-md text-sm text-white/50 hover:text-white hover:bg-raised transition">Local</a>
+    </nav>
+
+    <button onclick="openMenu()" aria-label="Menu"
+            class="flex flex-col gap-[5px] p-1.5 shrink-0 text-white/60 hover:text-white transition">
+      <span class="block w-5 h-px bg-current rounded"></span>
+      <span class="block w-5 h-px bg-current rounded"></span>
+      <span class="block w-5 h-px bg-current rounded"></span>
+    </button>
+  </header>
+
+  <!-- ── Hamburger drawer ───────────────────────────────── -->
+  <div id="menuOverlay" class="fixed inset-0 z-50 hidden"
+       style="background:rgba(0,0,0,0.5);backdrop-filter:blur(4px)" onclick="closeMenu()"></div>
+  <div id="menuDrawer"
+       class="fixed top-0 right-0 h-full w-64 z-50 flex flex-col shadow-2xl transform translate-x-full transition-transform duration-300 pointer-events-none"
+       style="background:#1c1c1f;border-left:1px solid rgba(255,255,255,0.08)">
+    <div class="flex items-center justify-between px-5 py-4"
+         style="border-bottom:1px solid rgba(255,255,255,0.08)">
+      <span class="text-sm font-semibold text-white/80">Menu</span>
+      <button onclick="closeMenu()" aria-label="Close menu" class="text-white/40 hover:text-white transition">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <nav class="flex-1 px-2 py-3 overflow-y-auto">
+      <a href="#/"       onclick="closeMenu()" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-white/70 hover:text-white hover:bg-raised transition">Home</a>
+      <a href="#/guide"  onclick="closeMenu()" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-white/70 hover:text-white hover:bg-raised transition">TV Guide</a>
+      <a href="#/local"  onclick="closeMenu()" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-white/70 hover:text-white hover:bg-raised transition">Local OTA</a>
+      <a href="#/search" onclick="closeMenu()" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-white/70 hover:text-white hover:bg-raised transition">Search</a>
+      <div class="my-3" style="border-top:1px solid rgba(255,255,255,0.07)"></div>
+      <a href="/free-tv/about.html"   class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm text-white/40 hover:text-white/70 hover:bg-raised transition">About</a>
+      <a href="/free-tv/privacy.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm text-white/40 hover:text-white/70 hover:bg-raised transition">Privacy Policy</a>
+    </nav>
+    <div class="px-4 py-4" style="border-top:1px solid rgba(255,255,255,0.07)">
+      <a href="https://www.buymeacoffee.com/goddardshannon9" target="_blank" rel="noopener noreferrer"
+         class="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg text-sm font-semibold transition hover:opacity-80"
+         style="background:rgba(4,170,109,0.15);border:1px solid rgba(4,170,109,0.3);color:#04AA6D">
+        Buy the Dev a Beer
+      </a>
+    </div>
+  </div>
+
+  <!-- ── ZIP prompt modal ───────────────────────────────── -->
+  <div id="zip-modal" class="fixed inset-0 z-50 hidden items-center justify-center px-4"
+       style="background:rgba(0,0,0,0.7);backdrop-filter:blur(6px)">
+    <div class="w-full max-w-sm rounded-2xl p-6 flex flex-col gap-4"
+         style="background:#1c1c1f;border:1px solid rgba(255,255,255,0.1)">
+      <h2 class="text-base font-semibold text-white/90">Your ZIP Code</h2>
+      <p class="text-sm text-white/50">Used to show local channels and OTA stations near you.</p>
+      <input id="zip-input" type="text" inputmode="numeric" maxlength="5"
+             placeholder="e.g. 90210"
+             class="w-full rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent/60 placeholder:text-white/30"
+             style="background:#242428;border:1px solid rgba(255,255,255,0.1);color:#fff" />
+      <div class="flex gap-3">
+        <button onclick="closeZip()"
+                class="flex-1 py-2 rounded-lg text-sm text-white/50 hover:text-white transition"
+                style="background:#242428;border:1px solid rgba(255,255,255,0.08)">Cancel</button>
+        <button onclick="saveZip()"
+                class="flex-1 py-2 rounded-lg text-sm font-semibold transition hover:opacity-90"
+                style="background:#04AA6D;color:#000">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Main view ──────────────────────────────────────── -->
+  <main id="app" class="mt-14 mb-20 max-w-5xl mx-auto w-full"></main>
+
+  <!-- ── Mobile bottom nav ──────────────────────────────── -->
+  <nav id="bottom-nav"
+       class="sm:hidden fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around px-2"
+       style="background:rgba(17,17,19,0.97);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,0.07);padding-bottom:max(0.75rem,env(safe-area-inset-bottom));padding-top:0.5rem">
+
+    <a href="#/" class="bottom-nav-item flex flex-col items-center gap-0.5 text-white/40 hover:text-white transition py-1 px-4">
+      <img src="/free-tv/svg/home.svg" width="22" height="22" alt="" class="nav-icon" aria-hidden="true" />
+      <span class="text-[10px] font-medium">Home</span>
+    </a>
+    <a href="#/guide" class="bottom-nav-item flex flex-col items-center gap-0.5 text-white/40 hover:text-white transition py-1 px-4">
+      <img src="/free-tv/svg/guide.svg" width="22" height="22" alt="" class="nav-icon" aria-hidden="true" />
+      <span class="text-[10px] font-medium">Guide</span>
+    </a>
+    <a href="#/local" class="bottom-nav-item flex flex-col items-center gap-0.5 text-white/40 hover:text-white transition py-1 px-4">
+      <img src="/free-tv/svg/local.svg" width="22" height="22" alt="" class="nav-icon" aria-hidden="true" />
+      <span class="text-[10px] font-medium">Local</span>
+    </a>
+    <a href="#/search" class="bottom-nav-item flex flex-col items-center gap-0.5 text-white/40 hover:text-white transition py-1 px-4">
+      <img src="/free-tv/svg/search.svg" width="22" height="22" alt="" class="nav-icon" aria-hidden="true" />
+      <span class="text-[10px] font-medium">Search</span>
+    </a>
+  </nav>
+
+  <script>
+    function openMenu() {
+      document.getElementById('menuOverlay').classList.remove('hidden');
+      const d = document.getElementById('menuDrawer');
+      d.classList.remove('translate-x-full','pointer-events-none');
+    }
+    function closeMenu() {
+      document.getElementById('menuOverlay').classList.add('hidden');
+      const d = document.getElementById('menuDrawer');
+      d.classList.add('translate-x-full','pointer-events-none');
+    }
+    function promptZip() {
+      const m = document.getElementById('zip-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      const saved = localStorage.getItem('freetv_zip') || '';
+      document.getElementById('zip-input').value = saved;
+    }
+    function closeZip() {
+      const m = document.getElementById('zip-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function saveZip() {
+      const val = document.getElementById('zip-input').value.trim();
+      if (/^\d{5}$/.test(val)) {
+        localStorage.setItem('freetv_zip', val);
+        document.getElementById('zip-label').textContent = val;
+        closeZip();
+        window.dispatchEvent(new CustomEvent('zipchanged', { detail: val }));
+      } else {
+        document.getElementById('zip-input').style.borderColor = 'rgba(255,80,80,0.6)';
+      }
+    }
+    // restore ZIP label on load
+    const _z = localStorage.getItem('freetv_zip');
+    if (_z) document.getElementById('zip-label').textContent = _z;
+  </script>
+
+  <script type="module" src="/free-tv/js/app.js"></script>
+</body>
+</html>
