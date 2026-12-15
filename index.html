@@ -23,8 +23,11 @@
   <link rel="icon"             href="/free-tv/icons/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="/free-tv/icons/icon-192.png" />
 
-  <!-- Google Cast SDK -->
-  <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+  <!-- Google Cast SDK — errors in non-Cast browsers are expected and harmless -->
+  <script>
+    window.__onGCastApiAvailable = function(){}; // prevent undefined ref before SDK loads
+  </script>
+  <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1" onerror="void(0)"></script>
 
   <script>const _cw=console.warn;console.warn=(...a)=>{if(a[0]?.includes?.('cdn.tailwindcss.com'))return;_cw(...a);};</script>
   <script src="https://cdn.tailwindcss.com/3.4.1"></script>
