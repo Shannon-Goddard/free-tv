@@ -3,8 +3,7 @@ __pycache__/
 *.pyc
 *.pyo
 
-# Conversion scripts (not needed in repo)
-convert_icon.py
-
 # Build artifacts
 *.log
+tveng.zip
+facility_sample.txt

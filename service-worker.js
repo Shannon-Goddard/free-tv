@@ -9,6 +9,7 @@ const SHELL = [
   '/free-tv/js/views/guide.js',
   '/free-tv/js/views/local.js',
   '/free-tv/js/views/search.js',
+  '/free-tv/data/stations.json',
   '/free-tv/svg/home.svg',
   '/free-tv/svg/guide.svg',
   '/free-tv/svg/local.svg',

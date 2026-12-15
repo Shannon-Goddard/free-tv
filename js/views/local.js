@@ -1,32 +1,39 @@
+import { analyzeStation, bearingLabel, antennaRecommendation } from '../rfMath.js';
 import { CHANNELS } from '../channels.js';
 import { openWatch } from '../app.js';
 
-// Network name → channel id for deep-link matching
+const STATIONS_URL = '/free-tv/data/stations.json';
+const MAX_DIST_MI  = 90;
+
 const NETWORK_MAP = {
-  'ABC': 'abc-live', 'CBS': 'cbs-live', 'NBC': 'nbc-live',
-  'FOX': 'fox-live', 'PBS': 'pbs-live',
-  'Telemundo': 'telemundo-live', 'Univision': 'univision-live',
+  'ABC':'abc-live','CBS':'cbs-live','NBC':'nbc-live','FOX':'fox-live',
+  'PBS':'pbs-live','Telemundo':'telemundo-live','Univision':'univision-live',
 };
+
+let _stations = null;
+async function loadStations() {
+  if (_stations) return _stations;
+  const res = await fetch(STATIONS_URL);
+  _stations = await res.json();
+  return _stations;
+}
 
 export function renderLocal(el) {
   const savedZip = localStorage.getItem('freetv_zip') || '';
 
   el.innerHTML = `
     <div class="px-4 py-5 flex flex-col gap-6">
-
       <div>
         <h1 class="text-base font-semibold text-white/90 mb-1">Local OTA Channels</h1>
         <p class="text-xs text-white/40 leading-relaxed">
-          Free over-the-air channels at your location. Results are FCC signal estimates —
-          actual reception depends on terrain, buildings, and antenna placement.
+          Free over-the-air channels at your location. Signal estimates based on
+          FCC transmitter data — actual reception depends on terrain and antenna placement.
         </p>
       </div>
 
-      <!-- Search bar -->
       <form id="local-form" class="flex gap-2">
         <input id="local-zip" type="text" inputmode="numeric" maxlength="10"
-               placeholder="ZIP code or address"
-               value="${savedZip}"
+               placeholder="ZIP code or address" value="${savedZip}"
                class="flex-1 rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent/60 placeholder:text-white/30"
                style="background:#1c1c1f;border:1px solid rgba(255,255,255,0.1);color:#fff" />
         <button type="submit"
@@ -36,19 +43,16 @@ export function renderLocal(el) {
 
       <div id="local-results"></div>
 
-      <!-- Antenna CTA -->
       <div class="rounded-xl p-4 flex flex-col gap-2"
            style="background:#1c1c1f;border:1px solid rgba(255,255,255,0.07)">
         <div class="text-xs font-semibold text-white/70">Don't have an antenna yet?</div>
         <p class="text-xs text-white/40 leading-relaxed">
           A $35 indoor antenna covers most suburban homes within 35 miles of towers.
-          For farther distances, an attic or outdoor antenna works better.
+          Farther away? An attic or outdoor antenna works better.
         </p>
-        <a href="/free-tv/best-antennas.html"
-           class="self-start text-xs font-semibold mt-1"
+        <a href="/free-tv/best-antennas.html" class="self-start text-xs font-semibold mt-1"
            style="color:#04AA6D">View Antenna Guide →</a>
       </div>
-
     </div>
   `;
 
@@ -68,116 +72,108 @@ export function renderLocal(el) {
 }
 
 async function lookup(query, results) {
-  results.innerHTML = skeletonRows(5);
-
+  results.innerHTML = skeletonRows(6);
   try {
-    const coords = await geocode(query);
-    if (!coords) { results.innerHTML = errorMsg('Could not find that location. Try a ZIP code like 90210.'); return; }
+    const [coords, allStations] = await Promise.all([geocode(query), loadStations()]);
+    if (!coords) { results.innerHTML = errorMsg('Could not find that location. Try a 5-digit ZIP code.'); return; }
 
-    const stations = await fetchStations(coords.lat, coords.lng);
-    if (!stations.length) { results.innerHTML = errorMsg('No stations found in the FCC data for this location.'); return; }
-
-    results.innerHTML = `
-      <div class="text-xs text-white/35 mb-3">
-        Showing stations near <strong class="text-white/60">${coords.label}</strong>
-        · FCC estimated coverage · <span class="text-white/25">Reception varies by installation</span>
-      </div>
-      <div class="flex flex-col gap-2">
-        ${stations.map(stationRow).join('')}
-      </div>
-    `;
-
-    results.querySelectorAll('[data-stream]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const chId = btn.dataset.stream;
-        const ch = CHANNELS.find(c => c.id === chId);
-        if (ch) openWatch(ch);
+    // ── Instant haversine render ───────────────────────────
+    const analyzed = allStations
+      .map(s => analyzeStation(coords.lat, coords.lng, s))
+      .filter(s => s.distanceMiles <= MAX_DIST_MI && s.strength !== 'out_of_range')
+      .sort((a, b) => {
+        // Major networks first, then by distance
+        const aM = a.net ? 0 : 1;
+        const bM = b.net ? 0 : 1;
+        return aM - bM || a.distanceMiles - b.distanceMiles;
       });
-    });
 
-  } catch {
+    if (!analyzed.length) { results.innerHTML = errorMsg('No stations found within 90 miles.'); return; }
+
+    const rec = antennaRecommendation(analyzed);
+    renderResults(results, coords, analyzed, rec);
+
+  } catch (err) {
     results.innerHTML = errorMsg('Something went wrong. Check your connection and try again.');
+    console.error(err);
   }
 }
 
-async function geocode(query) {
-  // Nominatim (OpenStreetMap) — no CORS issues, no key required
-  const q = /^\d{5}$/.test(query.trim())
-    ? `postalcode=${encodeURIComponent(query.trim())}&countrycodes=us`
-    : `q=${encodeURIComponent(query)}&countrycodes=us`;
+function renderResults(results, coords, stations, rec) {
+  const majors = stations.filter(s => s.net);
+  const others = stations.filter(s => !s.net);
 
-  const url = `https://nominatim.openstreetmap.org/search?${q}&format=json&limit=1&addressdetails=1`;
-  const res  = await fetch(url, { headers: { 'Accept-Language': 'en' } });
-  const data = await res.json();
-  const match = data?.[0];
-  if (!match) return null;
+  results.innerHTML = `
+    <div class="text-xs text-white/35 mb-3">
+      Near <strong class="text-white/60">${coords.label}</strong>
+      · ${stations.length} stations within 90 mi
+      · <span class="text-white/25">Estimates only — reception varies</span>
+    </div>
 
-  const addr = match.address || {};
-  const label = [addr.city || addr.town || addr.village || addr.county, addr.state]
-    .filter(Boolean).join(', ') || match.display_name;
+    ${rec ? `
+    <div class="rounded-xl p-4 mb-4 flex items-start gap-3"
+         style="background:rgba(4,170,109,0.08);border:1px solid rgba(4,170,109,0.2)">
+      <div class="flex-1 min-w-0">
+        <div class="text-xs font-semibold text-white/80 mb-0.5">Recommended Antenna</div>
+        <div class="text-sm font-semibold" style="color:#04AA6D">${rec.name} — ${rec.price}</div>
+        <div class="text-xs text-white/45 mt-0.5">${rec.desc}</div>
+      </div>
+      <a href="${rec.url}" target="_blank" rel="noopener noreferrer sponsored"
+         class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition hover:opacity-90"
+         style="background:#04AA6D;color:#000">Buy</a>
+    </div>
+    ` : ''}
 
-  return {
-    lat:   parseFloat(match.lat),
-    lng:   parseFloat(match.lon),
-    label,
-  };
-}
+    ${majors.length ? `
+      <div class="section-label mb-2">Major Networks</div>
+      <div class="flex flex-col gap-2 mb-5">
+        ${majors.map(stationRow).join('')}
+      </div>
+    ` : ''}
 
-async function fetchStations(lat, lng) {
-  // FCC Contours API — free public REST, no auth
-  const url = `https://geo.fcc.gov/api/contours/contours.json?lat=${lat}&lon=${lng}&unit=mi&media=tv&limit=30`;
-  const res  = await fetch(url);
-  const data = await res.json();
+    ${others.length ? `
+      <div class="section-label mb-2">Other Stations</div>
+      <div class="flex flex-col gap-2">
+        ${others.slice(0, 30).map(stationRow).join('')}
+      </div>
+      ${others.length > 30 ? `<p class="text-xs text-white/30 mt-2 text-center">+${others.length - 30} more stations</p>` : ''}
+    ` : ''}
+  `;
 
-  if (!data?.contours) return [];
-
-  return data.contours
-    .map(s => ({
-      callsign:  s.callsign,
-      network:   guessNetwork(s.callsign, s.service),
-      channel:   s.channel,
-      distance:  Math.round(s.distance_miles ?? haversine(lat, lng, s.lat, s.lon)),
-      bearing:   Math.round(s.azimuth ?? bearing(lat, lng, s.lat, s.lon)),
-      service:   s.service,
-      streamId:  NETWORK_MAP[guessNetwork(s.callsign, s.service)] || null,
-    }))
-    .sort((a, b) => a.distance - b.distance);
-}
-
-function guessNetwork(callsign, service) {
-  if (!callsign) return '';
-  const cs = callsign.toUpperCase();
-  if (cs.includes('ABC') || service === 'ABC') return 'ABC';
-  if (cs.includes('CBS') || service === 'CBS') return 'CBS';
-  if (cs.includes('NBC') || service === 'NBC') return 'NBC';
-  if (cs.includes('FOX') || service === 'FOX') return 'FOX';
-  if (cs.includes('PBS') || service === 'PBS') return 'PBS';
-  if (cs.includes('TMD') || service === 'TMD') return 'Telemundo';
-  if (cs.includes('UNI') || service === 'UNI') return 'Univision';
-  return service || '';
+  results.querySelectorAll('[data-stream]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ch = CHANNELS.find(c => c.id === btn.dataset.stream);
+      if (ch) openWatch(ch);
+    });
+  });
 }
 
 function stationRow(s) {
-  const compassDir = bearingLabel(s.bearing);
-  const streamBtn  = s.streamId
-    ? `<button data-stream="${s.streamId}"
+  const dir      = bearingLabel(s.bearing);
+  const streamId = NETWORK_MAP[s.net] || null;
+  const dot      = s.strength === 'strong'   ? '#04AA6D' :
+                   s.strength === 'moderate' ? '#ECC94B' : '#FC8181';
+
+  const streamBtn = streamId
+    ? `<button data-stream="${streamId}"
                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition hover:opacity-90 shrink-0"
                style="background:#04AA6D;color:#000">Watch Free</button>`
     : `<span class="text-xs text-white/25 shrink-0">OTA only</span>`;
 
   return `
     <div class="ota-row">
-      <div class="flex flex-col items-center shrink-0 w-10 text-center">
-        <div class="text-sm font-bold text-white/80">${s.channel || '—'}</div>
-        <div class="text-[10px] text-white/35">ch</div>
+      <div class="flex flex-col items-center shrink-0 w-10 text-center gap-0.5">
+        <div class="text-sm font-bold text-white/80">${s.ch}</div>
+        <div style="width:8px;height:8px;border-radius:50%;background:${dot};margin:0 auto"
+             title="${s.strength}"></div>
       </div>
       <div class="flex-1 min-w-0">
-        <div class="flex items-center gap-2">
-          <span class="text-sm font-semibold text-white/90">${s.callsign}</span>
-          ${s.network ? `<span class="text-xs text-accent font-medium">${s.network}</span>` : ''}
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-sm font-semibold text-white/90">${s.call}</span>
+          ${s.net ? `<span class="text-xs font-medium" style="color:#04AA6D">${s.net}</span>` : ''}
         </div>
         <div class="text-xs text-white/40 mt-0.5">
-          ${s.distance} mi · ${compassDir} (${s.bearing}°)
+          ${s.distanceMiles} mi · ${dir} (${s.bearing}°)
         </div>
       </div>
       ${streamBtn}
@@ -185,31 +181,30 @@ function stationRow(s) {
   `;
 }
 
-function bearingLabel(deg) {
-  const dirs = ['N','NE','E','SE','S','SW','W','NW','N'];
-  return dirs[Math.round(deg / 45) % 8];
-}
-
-function haversine(lat1, lon1, lat2, lon2) {
-  const R = 3958.8;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLon/2)**2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-}
-
-function bearing(lat1, lon1, lat2, lon2) {
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const y = Math.sin(dLon) * Math.cos(lat2 * Math.PI / 180);
-  const x = Math.cos(lat1 * Math.PI / 180) * Math.sin(lat2 * Math.PI / 180)
-          - Math.sin(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.cos(dLon);
-  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+async function geocode(query) {
+  const q = /^\d{5}$/.test(query.trim())
+    ? `postalcode=${encodeURIComponent(query.trim())}&countrycodes=us`
+    : `q=${encodeURIComponent(query)}&countrycodes=us`;
+  const res  = await fetch(
+    `https://nominatim.openstreetmap.org/search?${q}&format=json&limit=1&addressdetails=1`,
+    { headers: { 'Accept-Language': 'en' } }
+  );
+  const data = await res.json();
+  const m    = data?.[0];
+  if (!m) return null;
+  const a = m.address || {};
+  return {
+    lat:   parseFloat(m.lat),
+    lng:   parseFloat(m.lon),
+    label: [a.city || a.town || a.village || a.county, a.state].filter(Boolean).join(', ')
+           || m.display_name,
+  };
 }
 
 function skeletonRows(n) {
   return Array.from({length: n}, () => `
     <div class="ota-row">
-      <div class="skeleton w-10 h-10 rounded-lg"></div>
+      <div class="skeleton w-10 h-10 rounded-lg shrink-0"></div>
       <div class="flex-1 flex flex-col gap-2">
         <div class="skeleton h-3 w-24 rounded"></div>
         <div class="skeleton h-2 w-32 rounded"></div>
