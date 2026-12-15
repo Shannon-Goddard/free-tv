@@ -1,0 +1,34 @@
+name: Update FCC Station Data
+
+on:
+  schedule:
+    - cron: '0 6 1 * *'   # 6 AM UTC on the 1st of every month
+  workflow_dispatch:        # also runnable manually from the Actions tab
+
+jobs:
+  update-stations:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write       # needed to push the updated stations.json
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run build script
+        run: python build_stations.py
+
+      - name: Commit updated stations.json
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/stations.json
+          git diff --cached --quiet && echo "No changes" || \
+            git commit -m "chore: update FCC station data [$(date +'%Y-%m-%d')]"
+          git push
