@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antenna Buying Guide — Free TV by Loyal9</title>
+  <meta name="description" content="How to pick the right OTA antenna for free local TV. Indoor vs outdoor, range, signal strength explained. No subscription needed." />
+  <meta property="og:title" content="Antenna Buying Guide — Free TV by Loyal9" />
+  <meta property="og:description" content="Cut the cord and get free local TV with the right antenna. Our guide explains signal strength, range, and which antenna to buy." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="/free-tv/icons/icon-192.png" type="image/png" />
+  <link rel="canonical" href="https://shannon-goddard.github.io/free-tv/antenna-guide.html" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #111113; color: #e5e5e5; min-height: 100vh; overflow-x: hidden; }
+    a { color: #04AA6D; }
+    a:hover { text-decoration: underline; }
+    header { position: sticky; top: 0; z-index: 40; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 1rem; background: rgba(17,17,19,0.92); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .wordmark { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 600; color: rgba(255,255,255,0.9); text-decoration: none; }
+    .wordmark span.sub { color: rgba(255,255,255,0.35); font-weight: 400; }
+    main { max-width: 680px; margin: 0 auto; padding: 2.5rem 1rem 5rem; }
+    h1 { font-size: 1.5rem; font-weight: 800; color: #fff; margin-bottom: 0.25rem; }
+    .meta { font-size: 0.75rem; color: rgba(255,255,255,0.3); margin-bottom: 2rem; }
+    h2 { font-size: 0.875rem; font-weight: 700; color: #fff; margin-top: 2rem; margin-bottom: 0.5rem; letter-spacing: 0.01em; }
+    p { font-size: 0.875rem; color: rgba(255,255,255,0.6); line-height: 1.75; margin-top: 0.5rem; }
+    ul, ol { padding-left: 1.25rem; margin-top: 0.5rem; }
+    li { font-size: 0.875rem; color: rgba(255,255,255,0.6); line-height: 1.75; margin-bottom: 0.25rem; }
+    .divider { border: none; border-top: 1px solid rgba(255,255,255,0.07); margin: 2rem 0; }
+    .card { background: #1c1c1f; border: 1px solid rgba(255,255,255,0.07); border-radius: 0.75rem; padding: 1.25rem; margin-top: 0.75rem; }
+    .card-title { font-size: 0.9375rem; font-weight: 700; color: #fff; }
+    .card-sub { font-size: 0.75rem; color: rgba(255,255,255,0.35); margin-top: 0.125rem; }
+    .card img { width: 100%; max-height: 180px; object-fit: contain; border-radius: 0.5rem; margin-top: 0.75rem; background: #242428; }
+    .card-price { font-size: 0.875rem; font-weight: 700; color: #04AA6D; margin-top: 0.5rem; }
+    .card-link { display: inline-block; margin-top: 0.75rem; font-size: 0.8125rem; font-weight: 600; color: #04AA6D; background: rgba(4,170,109,0.12); border: 1px solid rgba(4,170,109,0.3); border-radius: 0.5rem; padding: 0.4rem 0.875rem; text-decoration: none; transition: opacity 0.15s; }
+    .card-link:hover { opacity: 0.8; text-decoration: none; }
+    .signal-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .signal-row:last-child { border-bottom: none; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .dot-green  { background: #04AA6D; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-red    { background: #ef4444; }
+    .signal-label { font-size: 0.875rem; font-weight: 600; color: #fff; min-width: 80px; }
+    .signal-desc { font-size: 0.8125rem; color: rgba(255,255,255,0.5); line-height: 1.5; }
+    .tip-box { background: rgba(4,170,109,0.08); border: 1px solid rgba(4,170,109,0.2); border-radius: 0.75rem; padding: 1rem 1.25rem; margin-top: 1rem; }
+    .tip-box p { color: rgba(255,255,255,0.7); margin-top: 0; }
+    footer { text-align: center; padding: 2rem 1rem; font-size: 0.75rem; color: rgba(255,255,255,0.25); border-top: 1px solid rgba(255,255,255,0.07); }
+    footer a { color: rgba(255,255,255,0.35); }
+    #menuOverlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 50; }
+    #menuDrawer { position: fixed; top: 0; right: 0; height: 100%; width: 256px; background: #1c1c1f; border-left: 1px solid rgba(255,255,255,0.08); z-index: 51; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s ease; box-shadow: -8px 0 32px rgba(0,0,0,0.4); }
+    .drawer-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .drawer-header span { font-size: 0.875rem; font-weight: 600; color: rgba(255,255,255,0.8); }
+    .drawer-close { background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.4); padding: 4px; }
+    .drawer-close:hover { color: #fff; }
+    .drawer-nav { flex: 1; padding: 0.75rem 0.5rem; overflow-y: auto; }
+    .drawer-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 1rem; border-radius: 0.5rem; font-size: 0.875rem; color: rgba(255,255,255,0.6); text-decoration: none; transition: background 0.15s, color 0.15s; }
+    .drawer-link:hover { background: #242428; color: #fff; text-decoration: none; }
+    .drawer-link.muted { color: rgba(255,255,255,0.35); }
+    .drawer-divider { border: none; border-top: 1px solid rgba(255,255,255,0.07); margin: 0.5rem; }
+    .drawer-footer { padding: 1rem; border-top: 1px solid rgba(255,255,255,0.07); }
+    .beer-btn { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; padding: 0.625rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 600; color: #04AA6D; background: rgba(4,170,109,0.12); border: 1px solid rgba(4,170,109,0.3); text-decoration: none; transition: opacity 0.15s; }
+    .beer-btn:hover { opacity: 0.8; text-decoration: none; }
+    .hamburger { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; gap: 5px; padding: 6px; color: rgba(255,255,255,0.6); }
+    .hamburger:hover { color: #fff; }
+    .hamburger span { display: block; width: 20px; height: 1px; background: currentColor; border-radius: 1px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="/free-tv/" class="wordmark">
+      <img src="/free-tv/icons/icon.svg" width="22" height="22" alt="" />
+      free tv <span class="sub">/ Antenna Guide</span>
+    </a>
+    <button class="hamburger" onclick="openMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <div id="menuOverlay" onclick="closeMenu()"></div>
+  <div id="menuDrawer">
+    <div class="drawer-header">
+      <span>Menu</span>
+      <button class="drawer-close" onclick="closeMenu()" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="drawer-nav">
+      <a href="/free-tv/" class="drawer-link">Home</a>
+      <a href="/free-tv/#/guide" class="drawer-link">TV Guide</a>
+      <a href="/free-tv/#/local" class="drawer-link">Local OTA</a>
+      <a href="/free-tv/#/search" class="drawer-link">Search</a>
+      <hr class="drawer-divider" />
+      <a href="/free-tv/about.html" class="drawer-link muted">About</a>
+      <a href="/free-tv/privacy.html" class="drawer-link muted">Privacy Policy</a>
+      <a href="/free-tv/terms.html" class="drawer-link muted">Terms of Service</a>
+      <a href="/free-tv/antenna-guide.html" class="drawer-link muted">Antenna Buying Guide</a>
+      <hr class="drawer-divider" />
+      <a href="https://github.com/Shannon-Goddard/free-tv" target="_blank" rel="noopener noreferrer" class="drawer-link muted">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+        GitHub Repo
+      </a>
+    </nav>
+    <div class="drawer-footer">
+      <a href="https://www.buymeacoffee.com/goddardshannon9" target="_blank" rel="noopener noreferrer" class="beer-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 8h12v10a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V8z"/>
+          <path d="M18 11h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/>
+          <path d="M6 8a3 3 0 0 1 3-3 4 4 0 0 1 6 0 3 3 0 0 1 3 3"/>
+          <line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>
+        </svg>
+        Buy the Dev a Beer
+      </a>
+    </div>
+  </div>
+
+  <main>
+    <h1>Antenna Buying Guide</h1>
+    <p class="meta">Free TV · Last updated: 2026</p>
+
+    <p>A $30–$80 antenna is all you need to get ABC, CBS, NBC, FOX, PBS, and dozens of sub-channels completely free — no subscription, no account, no monthly bill. This guide tells you exactly what to buy based on your situation.</p>
+
+    <h2>Step 1 — Check Your Local Channels First</h2>
+    <p>Before buying anything, use the <a href="/free-tv/#/local">Local OTA</a> tab in Free TV. Enter your ZIP code and it will show you every licensed TV transmitter near you, along with distance, compass bearing, and estimated signal strength. That tells you which antenna tier you actually need.</p>
+
+    <h2>Understanding Signal Strength</h2>
+    <div class="card" style="padding: 1rem 1.25rem;">
+      <div class="signal-row">
+        <div class="dot dot-green"></div>
+        <span class="signal-label">Strong</span>
+        <span class="signal-desc">Under 30 miles. A basic flat indoor antenna will work. No amplifier needed.</span>
+      </div>
+      <div class="signal-row">
+        <div class="dot dot-yellow"></div>
+        <span class="signal-label">Moderate</span>
+        <span class="signal-desc">30–60 miles. Use an amplified indoor antenna or mount one in an attic or window facing the towers.</span>
+      </div>
+      <div class="signal-row">
+        <div class="dot dot-red"></div>
+        <span class="signal-label">Weak</span>
+        <span class="signal-desc">60+ miles or obstructed. You need an outdoor or attic-mounted directional antenna with a preamp.</span>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <p><strong style="color:#04AA6D">Pro tip:</strong> All your towers in the same direction? Use a directional antenna pointed at them. Towers spread across different directions? Use an omnidirectional antenna instead.</p>
+    </div>
+
+    <hr class="divider" />
+
+    <h2>Indoor Antennas — Strong Signal (under 30 mi)</h2>
+    <p>Flat, paper-thin, and stick to any window or wall. No installation required. Best for urban and suburban areas close to towers.</p>
+
+    <div class="card">
+      <p class="card-title">GE Pro Indoor Antenna</p>
+      <p class="card-sub">Best budget pick · 40-mile range</p>
+      <img src="/free-tv/svg/good-ge-model.avif" alt="GE Pro Indoor Antenna" />
+      <p class="card-price">~$20–$30</p>
+      <p style="margin-top:0.5rem">Reliable, no-frills flat antenna. Works great within 30 miles of towers. Stick it to a window facing the broadcast towers for best results.</p>
+      <a href="https://www.amazon.com/s?k=GE+Pro+Indoor+HDTV+Antenna&tag=loyal9-20" target="_blank" rel="noopener noreferrer" class="card-link">View on Amazon</a>
+    </div>
+
+    <hr class="divider" />
+
+    <h2>Amplified Indoor Antennas — Moderate Signal (30–60 mi)</h2>
+    <p>Same flat form factor but with a built-in signal amplifier. Helps pull in stations that a passive antenna would miss. Place as high as possible — near a window or in an attic.</p>
+
+    <div class="card">
+      <p class="card-title">Clearstream Eclipse Amplified</p>
+      <p class="card-sub">Best amplified indoor pick · 50-mile range</p>
+      <img src="/free-tv/svg/clearstream.avif" alt="Clearstream Eclipse Amplified Antenna" />
+      <p class="card-price">~$40–$55</p>
+      <p style="margin-top:0.5rem">Loop design with a built-in Sure Grip mount. Excellent multi-directional reception. The amplifier is detachable — skip it if you're close to towers to avoid overload.</p>
+      <a href="https://www.amazon.com/s?k=Clearstream+Eclipse+Amplified+Indoor+Antenna&tag=loyal9-20" target="_blank" rel="noopener noreferrer" class="card-link">View on Amazon</a>
+    </div>
+
+    <hr class="divider" />
+
+    <h2>Outdoor / Attic Antennas — Weak Signal (60+ mi)</h2>
+    <p>If you're far from towers, in a hilly area, or surrounded by trees and buildings, you need to get the antenna outside or in the attic. Outdoor antennas have dramatically better range and can be paired with a preamp for maximum reach.</p>
+
+    <div class="card">
+      <p class="card-title">Channel Master CM-4228HD</p>
+      <p class="card-sub">Best outdoor pick · 80-mile range</p>
+      <img src="/free-tv/svg/channel-master.avif" alt="Channel Master CM-4228HD Outdoor Antenna" />
+      <p class="card-price">~$60–$80</p>
+      <p style="margin-top:0.5rem">The gold standard for long-range OTA. Bow-tie array design, no moving parts, works in all weather. Mount it in the attic or on the roof pointed at your towers. Pair with a Channel Master preamp if you're splitting to multiple TVs.</p>
+      <a href="https://www.amazon.com/s?k=Channel+Master+CM-4228HD&tag=loyal9-20" target="_blank" rel="noopener noreferrer" class="card-link">View on Amazon</a>
+    </div>
+
+    <hr class="divider" />
+
+    <h2>Installation Tips</h2>
+    <ol>
+      <li>Use the <a href="/free-tv/#/local">Local OTA</a> tab to get the compass bearing to your towers before you mount anything.</li>
+      <li>Higher is always better — attic beats window, roof beats attic.</li>
+      <li>Point directional antennas at the cluster of towers, not at individual stations.</li>
+      <li>Use RG6 coax cable, not the older RG59. Shorter runs = better signal.</li>
+      <li>If splitting to multiple TVs, use a powered splitter — passive splitters cut signal strength in half per split.</li>
+      <li>Run a channel scan on your TV after setup. Rescan if you move the antenna even slightly.</li>
+    </ol>
+
+    <hr class="divider" />
+
+    <h2>What You'll Get for Free</h2>
+    <p>With a good antenna pointed at your local towers, you'll typically receive:</p>
+    <ul>
+      <li>ABC, CBS, NBC, FOX, PBS — all in full 1080i HD</li>
+      <li>PBS sub-channels (PBS Kids, Create, World)</li>
+      <li>CW, MyNetworkTV, Univision, Telemundo</li>
+      <li>MeTV, Antenna TV, Comet, Grit, Heroes & Icons, Bounce, and more</li>
+    </ul>
+    <p style="margin-top:0.75rem">That's 20–40 channels depending on your market — all free, all legal, no monthly bill.</p>
+
+    <div class="tip-box">
+      <p><strong style="color:#04AA6D">Disclosure:</strong> Amazon links on this page use an affiliate tag. If you buy through them, we earn a small commission at no extra cost to you. It helps keep Free TV free.</p>
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2026 Loyal9 LLC &middot; Riverside, CA &middot;
+    <a href="/free-tv/privacy.html">Privacy</a> &middot;
+    <a href="/free-tv/terms.html">Terms</a> &middot;
+    <a href="/free-tv/antenna-guide.html">Antenna Guide</a>
+  </footer>
+
+  <script>
+    function openMenu() {
+      document.getElementById('menuOverlay').style.display = 'block';
+      document.getElementById('menuDrawer').style.transform = 'translateX(0)';
+    }
+    function closeMenu() {
+      document.getElementById('menuOverlay').style.display = 'none';
+      document.getElementById('menuDrawer').style.transform = 'translateX(100%)';
+    }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Antenna Buying Guide — Free TV by Loyal9",
+    "url": "https://shannon-goddard.github.io/free-tv/antenna-guide.html",
+    "description": "How to pick the right OTA antenna for free local TV. Indoor vs outdoor, range, signal strength explained."
+  }
+  </script>
+</body>
+</html>
