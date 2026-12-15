@@ -88,8 +88,7 @@ export const CHANNELS = [
   {
     id: 'pluto-cnn',
     name: 'CNN',
-    logo: null,
-    logoText: 'CNN',
+    logo: '/free-tv/svg/cnn.svg',
     category: 'News',
     tags: ['news'],
     type: 'embed',
@@ -100,8 +99,7 @@ export const CHANNELS = [
   {
     id: 'pluto-fox-news',
     name: 'Fox News',
-    logo: null,
-    logoText: 'FOX NEWS',
+    logo: '/free-tv/svg/fox-news.svg',
     category: 'News',
     tags: ['news'],
     type: 'embed',
@@ -112,8 +110,7 @@ export const CHANNELS = [
   {
     id: 'pluto-msnbc',
     name: 'MSNBC',
-    logo: null,
-    logoText: 'MSNBC',
+    logo: '/free-tv/svg/msnbc.svg',
     category: 'News',
     tags: ['news'],
     type: 'embed',
@@ -124,8 +121,7 @@ export const CHANNELS = [
   {
     id: 'pluto-nfl',
     name: 'NFL Channel',
-    logo: null,
-    logoText: 'NFL',
+    logo: '/free-tv/svg/nfl.svg',
     category: 'Sports',
     tags: ['sports','nfl','football'],
     type: 'embed',
@@ -136,8 +132,7 @@ export const CHANNELS = [
   {
     id: 'pluto-nba',
     name: 'NBA TV',
-    logo: null,
-    logoText: 'NBA',
+    logo: '/free-tv/svg/nba.svg',
     category: 'Sports',
     tags: ['sports','basketball','nba'],
     type: 'embed',
@@ -248,8 +243,7 @@ export const CHANNELS = [
   {
     id: 'pluto-pbs-kids',
     name: 'PBS Kids',
-    logo: null,
-    logoText: 'PBS KIDS',
+    logo: '/free-tv/svg/pbs-kids.svg',
     category: 'Kids',
     tags: ['kids','educational','family'],
     type: 'link',
@@ -259,8 +253,7 @@ export const CHANNELS = [
   {
     id: 'pluto-nicktoons',
     name: 'Nicktoons',
-    logo: null,
-    logoText: 'NICKTOONS',
+    logo: '/free-tv/svg/nicktoons.svg',
     category: 'Kids',
     tags: ['kids','cartoons','family'],
     type: 'embed',
